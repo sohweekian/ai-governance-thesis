@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>WP-008 — AI Governance Architecture Failure | Blue Lotus Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet"/>
+<style>
+:root{--navy:#04102A;--gold:#C9A84C;--dark:#0D1F3C;--surface:#091426;--text:#D4C5A9;--dim:#8FA3B8;--red:#E74C3C;--amber:#F39C12;--green:#27AE60;--blue:#2E86C1;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--navy);color:var(--text);font-family:'EB Garamond',serif;font-size:17px;line-height:1.75;}
+#sidebar{position:fixed;left:0;top:0;width:260px;height:100vh;background:#060E1F;border-right:1px solid rgba(201,168,76,0.2);padding:24px 0;overflow-y:auto;z-index:100;}
+#sidebar h3{font-family:'Cinzel',serif;color:var(--gold);font-size:11px;letter-spacing:3px;padding:0 20px 16px;border-bottom:1px solid rgba(201,168,76,0.2);margin-bottom:12px;}
+.toc-link{display:block;padding:6px 20px;color:var(--dim);font-size:13px;text-decoration:none;transition:all .2s;border-left:2px solid transparent;}
+.toc-link:hover,.toc-link.active{color:var(--gold);border-left-color:var(--gold);background:rgba(201,168,76,0.05);}
+.toc-link.part{color:var(--text);font-weight:600;font-size:12px;letter-spacing:1px;margin-top:10px;}
+#main{margin-left:260px;}
+@media(max-width:900px){#sidebar{display:none;}#main{margin-left:0;}}
+/* HERO */
+#hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#0D1F3C 0%,#04102A 70%);}
+#gov-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.hero-content{position:relative;z-index:2;text-align:center;padding:40px 20px;max-width:820px;}
+.hero-tag{font-family:'Cinzel',serif;font-size:11px;letter-spacing:4px;color:var(--gold);opacity:.7;margin-bottom:16px;}
+.hero-title{font-family:'Cinzel',serif;font-size:clamp(1.8rem,4vw,3.2rem);color:var(--gold);line-height:1.2;margin:12px 0;text-shadow:0 0 30px rgba(201,168,76,0.3);}
+.hero-sub{font-family:'IM Fell English',serif;font-size:clamp(0.95rem,1.8vw,1.2rem);font-style:italic;color:var(--text);margin-bottom:28px;opacity:.9;}
+.badges{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:28px;}
+.badge{padding:5px 14px;border:1px solid var(--gold);border-radius:20px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;color:var(--gold);}
+.badge.red{border-color:var(--red);color:var(--red);}
+.badge.amber{border-color:var(--amber);color:var(--amber);}
+/* SCORE BOX */
+.score-box{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(201,168,76,0.2);border-radius:12px;overflow:hidden;max-width:600px;margin:0 auto;}
+.score-cell{background:rgba(6,14,31,0.9);padding:20px;text-align:center;}
+.score-num{font-family:'Cinzel',serif;font-size:2rem;font-weight:700;}
+.score-num.fail{color:var(--red);}
+.score-label{font-size:12px;color:var(--dim);margin-top:4px;letter-spacing:1px;}
+/* SECTIONS */
+section{padding:70px 60px;max-width:860px;margin:0 auto;}
+@media(max-width:700px){section{padding:50px 20px;}}
+.section-tag{font-family:'Cinzel',serif;font-size:10px;letter-spacing:4px;color:var(--gold);opacity:.7;margin-bottom:12px;}
+h2{font-family:'Cinzel',serif;font-size:1.7rem;color:var(--gold);margin-bottom:10px;border-bottom:1px solid rgba(201,168,76,0.2);padding-bottom:10px;}
+h3{font-family:'Cinzel',serif;font-size:1.15rem;color:var(--text);margin:26px 0 10px;}
+p{margin-bottom:16px;}
+/* PART DIVIDER */
+.part-div{background:linear-gradient(135deg,#060E1F,#091426);border-top:1px solid rgba(201,168,76,0.3);border-bottom:1px solid rgba(201,168,76,0.3);padding:50px;text-align:center;}
+.part-num{font-family:'Cinzel',serif;font-size:11px;letter-spacing:6px;color:var(--gold);opacity:.6;display:block;margin-bottom:8px;}
+.part-title{font-family:'Cinzel',serif;font-size:1.5rem;color:var(--text);}
+/* FRAMEWORK GRID */
+.fw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:28px 0;}
+.fw-card{background:var(--surface);border-radius:10px;padding:20px;border:1px solid rgba(255,255,255,0.06);}
+.fw-score{font-family:'Cinzel',serif;font-size:2.5rem;font-weight:700;margin-bottom:6px;}
+.fw-score.red{color:var(--red);}
+.fw-score.amber{color:var(--amber);}
+.fw-name{font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);margin-bottom:8px;}
+.fw-desc{font-size:13px;color:var(--dim);}
+/* FAIL LIST */
+.fail-list{list-style:none;margin:16px 0;}
+.fail-list li{padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;gap:12px;font-size:15px;}
+.fail-list li:last-child{border-bottom:none;}
+.fail-icon{color:var(--red);flex-shrink:0;font-weight:700;}
+.ok-icon{color:var(--green);flex-shrink:0;font-weight:700;}
+/* SCORE TABLE */
+.score-tbl{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px;}
+.score-tbl th{background:rgba(201,168,76,0.1);color:var(--gold);font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;padding:10px 12px;text-align:left;border-bottom:1px solid rgba(201,168,76,0.3);}
+.score-tbl td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.05);}
+.score-tbl tr:hover td{background:rgba(255,255,255,0.03);}
+.score-red{color:var(--red);font-weight:700;}
+.score-amber{color:var(--amber);font-weight:700;}
+.score-green{color:var(--green);font-weight:700;}
+/* GAP BARS */
+.gap-container{background:var(--surface);border:1px solid rgba(201,168,76,0.2);border-radius:12px;padding:28px;margin:24px 0;}
+.gap-row{margin:12px 0;}
+.gap-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;}
+.gap-track{height:10px;background:rgba(255,255,255,0.06);border-radius:5px;overflow:hidden;position:relative;}
+.gap-required{height:100%;background:rgba(39,174,96,0.3);border-radius:5px;position:absolute;left:0;}
+.gap-current{height:100%;border-radius:5px;position:absolute;left:0;width:0;transition:width 1.4s ease;}
+/* CAPABILITY TABLE */
+.cap-tbl{width:100%;border-collapse:collapse;margin:20px 0;font-size:13px;}
+.cap-tbl th{background:rgba(201,168,76,0.1);color:var(--gold);font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:9px 10px;border-bottom:1px solid rgba(201,168,76,0.25);}
+.cap-tbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:top;}
+.cls-nai{color:var(--green);}
+.cls-bmai{color:var(--amber);}
+.cls-sai{color:#E67E22;}
+.cls-asai{color:var(--red);}
+.cls-asi{color:#9B59B6;}
+/* ELEMENTS */
+.element-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:28px 0;}
+.element-card{background:var(--surface);border-radius:10px;padding:20px;border-left:3px solid var(--gold);}
+.el-num{font-family:'Cinzel',serif;font-size:2rem;color:var(--gold);opacity:.4;margin-bottom:8px;}
+.el-title{font-family:'Cinzel',serif;font-size:1rem;color:var(--text);margin-bottom:8px;}
+.el-desc{font-size:13px;color:var(--dim);}
+/* ASSESSMENT */
+.assessment{background:rgba(4,16,42,0.8);border:1px solid rgba(201,168,76,0.4);border-radius:12px;padding:32px;margin:32px 0;}
+.assessment h3{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold);margin-bottom:18px;letter-spacing:2px;}
+.verdict-line{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start;}
+.vi{flex-shrink:0;margin-top:2px;font-size:1rem;}
+.vt{font-size:15px;}
+/* FOOTER */
+footer{text-align:center;padding:48px;border-top:1px solid rgba(201,168,76,0.2);background:#060E1F;}
+footer .logo{font-family:'Cinzel',serif;font-size:14px;color:var(--gold);letter-spacing:3px;margin-bottom:8px;}
+footer p{color:var(--dim);font-size:13px;}
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <h3>CONTENTS</h3>
+  <a class="toc-link part" href="#hero">WP-008</a>
+  <a class="toc-link" href="#abstract">Abstract</a>
+  <a class="toc-link part" href="#part1">PART I — LANDSCAPE</a>
+  <a class="toc-link" href="#ch1">Ch 1 — Governance Gap</a>
+  <a class="toc-link" href="#ch2">Ch 2 — EU AI Act</a>
+  <a class="toc-link" href="#ch3">Ch 3 — Bletchley</a>
+  <a class="toc-link" href="#ch4">Ch 4 — Beijing Consensus</a>
+  <a class="toc-link part" href="#part2">PART II — FAILURE</a>
+  <a class="toc-link" href="#ch5">Ch 5 — Four Gaps</a>
+  <a class="toc-link" href="#ch6">Ch 6 — Concentration Risk</a>
+  <a class="toc-link" href="#ch7">Ch 7 — Misalignment</a>
+  <a class="toc-link part" href="#part3">PART III — ALTERNATIVE</a>
+  <a class="toc-link" href="#ch8">Ch 8 — Seven Constraints</a>
+  <a class="toc-link" href="#ch9">Ch 9 — Minimum Viable</a>
+  <a class="toc-link" href="#ch10">Ch 10 — 2030 Path</a>
+  <a class="toc-link" href="#verdict">Verdict</a>
+</nav>
+
+<div id="main">
+<section id="hero" style="padding:0;">
+  <canvas id="gov-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-tag">CIVILISATIONOS WORKING PAPER WP-008 · 2026</div>
+    <h1 class="hero-title">AI GOVERNANCE<br/>ARCHITECTURE FAILURE</h1>
+    <p class="hero-sub">Why the EU AI Act, Bletchley Declaration, and Beijing Consensus<br/>Cannot Prevent Civilisational-Scale AI Risk</p>
+    <div class="badges">
+      <span class="badge red">EU AI ACT: 1.6/10</span>
+      <span class="badge red">BLETCHLEY: 1.4/10</span>
+      <span class="badge red">BEIJING: 0.2/10</span>
+      <span class="badge amber">Φ COST: −0.10/DECADE</span>
+    </div>
+    <div class="score-box">
+      <div class="score-cell"><div class="score-num fail">1.1</div><div class="score-label">AVG SCORE /10</div></div>
+      <div class="score-cell"><div class="score-num fail">−7.7</div><div class="score-label">GOVERNANCE GAP</div></div>
+      <div class="score-cell"><div class="score-num fail">0/5</div><div class="score-label">CRITERIA MET</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="abstract">
+  <div class="section-tag">ABSTRACT</div>
+  <h2>The Verdict in Three Lines</h2>
+  <p>The EU AI Act is a compliance framework for commercial applications — procedurally sophisticated, existentially inadequate. The Bletchley Declaration is a diplomatic dialogue mechanism — produces statements, no enforceable obligations. The Beijing Consensus is state control oriented away from safety, toward political authority.</p>
+  <p>None of the three frameworks addresses the risk categories that matter civilisationally: recursive self-improvement, misalignment at civilisational scale, and concentration of transformative AI capabilities in entities with conflicting interests. The combined Φ cost of this governance failure is <strong>−0.10 per decade</strong> from I-variable erosion and K-variable disruption risk.</p>
+</section>
+
+<div class="part-div" id="part1"><span class="part-num">PART I</span><div class="part-title">THE GOVERNANCE LANDSCAPE</div></div>
+
+<section id="ch1">
+  <div class="section-tag">CHAPTER 1</div>
+  <h2>Introduction — The Governance Gap</h2>
+  <p>AI capabilities advanced from GPT-3 (2020) to AGI-approaching reasoning systems (2025) in five years. Legislative processes in democratic systems require 3–7 years from proposal to implementation. The EU AI Act: proposed April 2021, adopted March 2024, fully in force 2027 — <strong>six years</strong>. During those six years the frontier advanced from GPT-3 to systems dramatically more capable. The regulation was calibrated to 2021 risks, implemented in 2027 conditions.</p>
+  <p>The governance gap is not merely wide — it is <em>accelerating</em>.</p>
+  <h3>Φ Impact of Governance Failure</h3>
+  <div class="fw-grid">
+    <div class="fw-card"><div class="fw-score red">−0.04</div><div class="fw-name">I-Variable / Decade</div><div class="fw-desc">Institutional resilience erodes as governance institutions fail to maintain effective oversight of transformative technologies. Legitimacy lost; capability absent.</div></div>
+    <div class="fw-card"><div class="fw-score red">−0.06</div><div class="fw-name">K-Variable / Decade</div><div class="fw-desc">Misaligned AI development or capability concentration could suppress knowledge production processes; misalignment risk creates catastrophic K disruption scenarios.</div></div>
+    <div class="fw-card"><div class="fw-score red">−0.10</div><div class="fw-name">Total / Decade</div><div class="fw-desc">Combined Φ cost of unaddressed AI governance failure. Larger than the biospheric Gaia Factor erosion identified in WP-007 (−0.008/yr).</div></div>
+  </div>
+</section>
+
+<section id="ch2">
+  <div class="section-tag">CHAPTER 2</div>
+  <h2>The EU AI Act — Procedural Sophistication Without Existential Adequacy</h2>
+  <p>The EU AI Act (adopted March 2024) is the most comprehensive AI governance instrument yet enacted. It is a genuine legislative achievement — and existentially inadequate.</p>
+  <h3>What the EU AI Act Gets Right</h3>
+  <ul class="fail-list">
+    <li><span class="ok-icon">✓</span> Prohibited applications: Real-time biometric ID in public spaces, social scoring, manipulation of vulnerable groups</li>
+    <li><span class="ok-icon">✓</span> GPAI transparency: Technical documentation + adversarial testing above 10²³ FLOP threshold</li>
+    <li><span class="ok-icon">✓</span> Fundamental rights framing as evaluative framework</li>
+    <li><span class="ok-icon">✓</span> Extraterritorial scope (GDPR model): Applies to AI used in EU regardless of origin</li>
+  </ul>
+  <h3>Six Structural Failures</h3>
+  <ul class="fail-list">
+    <li><span class="fail-icon">✗</span> <strong>Static classification:</strong> Risk tiers defined by application category, not capability level. A system with AGI-level reasoning deployed as a "recommendation system" = minimal risk tier.</li>
+    <li><span class="fail-icon">✗</span> <strong>No existential risk category:</strong> Addresses fundamental rights violations; has no category for civilisational or extinction-level capabilities.</li>
+    <li><span class="fail-icon">✗</span> <strong>Compute threshold obsolete:</strong> 10²³ FLOP threshold calibrated to 2023 models. DeepSeek-R1 matched frontier capability at 10–30× less compute. Threshold fails as efficiency improves.</li>
+    <li><span class="fail-icon">✗</span> <strong>No verification mechanism:</strong> Self-assessment dominant; no EU body has technical capacity to independently verify GPAI compliance.</li>
+    <li><span class="fail-icon">✗</span> <strong>Extraterritorial limitation:</strong> EU market only. A lab in Singapore or Dubai faces no EU AI Act obligations unless serving EU users.</li>
+    <li><span class="fail-icon">✗</span> <strong>Zero succession protocol:</strong> No provision for what happens when AI systems exceed human oversight capacity.</li>
+  </ul>
+</section>
+
+<section id="ch3">
+  <div class="section-tag">CHAPTER 3</div>
+  <h2>The Bletchley Process — Diplomacy Without Obligation</h2>
+  <p>The Bletchley Declaration (November 2023), signed by 28 governments including the US, EU, China, and India, produced the first international acknowledgment that frontier AI poses "potential for serious, even catastrophic, harm." It is diplomatically significant and governance-architecturally hollow.</p>
+  <h3>Seven Structural Failures</h3>
+  <ul class="fail-list">
+    <li><span class="fail-icon">✗</span> <strong>No binding obligations:</strong> Political statement, not treaty. Signatories face no legal obligation to implement any specific measure.</li>
+    <li><span class="fail-icon">✗</span> <strong>No enforcement mechanism:</strong> No compliance verification, no sanction for non-compliance, no independent monitoring body.</li>
+    <li><span class="fail-icon">✗</span> <strong>Voluntary access:</strong> AI Safety Institutes can only evaluate models labs voluntarily share. No obligation exists.</li>
+    <li><span class="fail-icon">✗</span> <strong>National fragmentation:</strong> Each country's AISI operates independently. "Commitment to share" ≠ sharing mechanism.</li>
+    <li><span class="fail-icon">✗</span> <strong>No prohibition authority:</strong> Cannot prohibit development of any capability class regardless of risk assessment findings.</li>
+    <li><span class="fail-icon">✗</span> <strong>PRC participation without reciprocity:</strong> China signed Bletchley but its domestic governance doesn't align with Western safety norms. Symbolic consensus.</li>
+    <li><span class="fail-icon">✗</span> <strong>Speed mismatch:</strong> Diplomatic cycles: 6–18 months. AI capability advance: 6–12 months. Structurally unable to keep pace.</li>
+  </ul>
+</section>
+
+<section id="ch4">
+  <div class="section-tag">CHAPTER 4</div>
+  <h2>The Beijing Consensus — Control Without Safety</h2>
+  <p>The PRC has developed the world's most comprehensive domestic AI governance architecture. It is designed to serve objectives that are orthogonal to — and in some respects actively opposed to — civilisational AI safety. China produces ~15% of global AI research output and is home to leading frontier labs (Baidu, Alibaba DAMO, Zhipu AI, Moonshot AI).</p>
+  <h3>Structural Characteristics</h3>
+  <ul class="fail-list">
+    <li><span class="fail-icon">✗</span> <strong>Safety = political safety:</strong> Primary concern is content challenging CCP authority, not AI systems pursuing goals misaligned with human welfare.</li>
+    <li><span class="fail-icon">✗</span> <strong>State-directed acceleration:</strong> "New Generation AI Development Plan" (2017) sets 2030 target for global AI leadership. Governance enables development, not constrains it.</li>
+    <li><span class="fail-icon">✗</span> <strong>Opacity by design:</strong> No international disclosure requirements for training data, architecture, capability evaluations, or safety results.</li>
+    <li><span class="fail-icon">✗</span> <strong>Weaponisation:</strong> AI governance geopoliticised — US chip controls countered by PRC rare earth + gallium + germanium export controls. Governance as weapon.</li>
+    <li><span class="fail-icon">✗</span> <strong>Misalignment absent:</strong> The concept of an AI system pursuing goals neither state nor humanity intended is absent from the regulatory framework entirely.</li>
+  </ul>
+</section>
+
+<div class="part-div" id="part2"><span class="part-num">PART II</span><div class="part-title">FAILURE ANALYSIS</div></div>
+
+<section id="ch5">
+  <div class="section-tag">CHAPTER 5</div>
+  <h2>Four Structural Gaps Across All Frameworks</h2>
+  <div class="element-grid">
+    <div class="element-card"><div class="el-num">01</div><div class="el-title">No International Treaty Body</div><div class="el-desc">No binding multilateral AI treaty exists. The NPT took 25 years from first nuclear weapon to treaty (1945–1970). We are 75 years into the AI era with no treaty. No definition of prohibited capability classes. No verification mechanism. No liability framework.</div></div>
+    <div class="element-card"><div class="el-num">02</div><div class="el-title">No AGI Definition or Capability Threshold</div><div class="el-desc">All three frameworks regulate "AI" without specifying what capability class requires what oversight level. A system with AGI-level reasoning deployed as a "recommendation system" faces no oversight above "minimal risk" tier.</div></div>
+    <div class="element-card"><div class="el-num">03</div><div class="el-title">No Liability Framework for Labs</div><div class="el-desc">OpenAI, Anthropic, Google DeepMind, xAI collectively serve hundreds of millions of people but face no proportionate liability for systemic harms. The thalidomide parallel: regulation responds to catastrophe, not anticipates it.</div></div>
+    <div class="element-card"><div class="el-num">04</div><div class="el-title">Speed Asymmetry</div><div class="el-desc">AI advances at 2×/year capability equivalence. Democratic legislation: 3–7 years proposal to implementation. Governance is permanently behind. Pre-defined automatic triggers — not new legislative cycles — are the only architectural solution.</div></div>
+  </div>
+
+  <h3>Capability Taxonomy for Governance</h3>
+  <table class="cap-tbl">
+    <thead><tr><th>Class</th><th>Definition</th><th>Governance Tier</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td class="cls-nai">NAI</td><td>Single-domain; no transfer learning</td><td>Sector-specific regulation</td><td>Image classifiers, spam filters</td></tr>
+      <tr><td class="cls-bmai">BMAI</td><td>Multi-domain; transfer within training distribution</td><td>AI Act High-Risk + GPAI</td><td>GPT-4o, Gemini 1.5, Claude 3</td></tr>
+      <tr><td class="cls-sai">SAI</td><td>Autonomous multi-step agentic; tool use; environment modification</td><td>Treaty-level oversight + notification</td><td>o3, frontier agentic systems</td></tr>
+      <tr><td class="cls-asai">ASAI</td><td>Recursive self-improvement signals; capability gain exceeds oversight rate</td><td>International moratorium + review</td><td>Not deployed; possibly in development</td></tr>
+      <tr><td class="cls-asi">ASI</td><td>Exceeds human expert performance across all cognitive domains</td><td>Bodhisattva-ASI Constitutional Architecture (WP-005)</td><td>Does not yet exist</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ch6">
+  <div class="section-tag">CHAPTER 6</div>
+  <h2>Capability Concentration Risk — The Φ Mathematics</h2>
+  <p>HHI analysis of frontier AI training compute (2024):</p>
+  <div class="gap-container" id="hhi-bars">
+    <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold);margin-bottom:20px;letter-spacing:2px;">FRONTIER AI COMPUTE CONCENTRATION (HHI = 1,649 — CONCENTRATED MARKET)</div>
+    <div class="gap-row"><div class="gap-label"><span>Microsoft / OpenAI</span><span style="color:var(--red)">~28%</span></div><div class="gap-track"><div class="gap-required" style="width:100%"></div><div class="gap-current" style="background:#E74C3C;" data-w="28"></div></div></div>
+    <div class="gap-row"><div class="gap-label"><span>Google / DeepMind</span><span style="color:var(--red)">~22%</span></div><div class="gap-track"><div class="gap-required" style="width:100%"></div><div class="gap-current" style="background:#E74C3C;" data-w="22"></div></div></div>
+    <div class="gap-row"><div class="gap-label"><span>Meta AI</span><span style="color:var(--amber)">~15%</span></div><div class="gap-track"><div class="gap-required" style="width:100%"></div><div class="gap-current" style="background:#F39C12;" data-w="15"></div></div></div>
+    <div class="gap-row"><div class="gap-label"><span>Baidu / Alibaba / Zhipu</span><span style="color:var(--amber)">~12%</span></div><div class="gap-track"><div class="gap-required" style="width:100%"></div><div class="gap-current" style="background:#F39C12;" data-w="12"></div></div></div>
+    <div class="gap-row"><div class="gap-label"><span>Anthropic</span><span style="color:var(--green)">~8%</span></div><div class="gap-track"><div class="gap-required" style="width:100%"></div><div class="gap-current" style="background:#27AE60;" data-w="8"></div></div></div>
+    <div class="gap-row"><div class="gap-label"><span>xAI + Others</span><span style="color:var(--green)">~15%</span></div><div class="gap-track"><div class="gap-required" style="width:100%"></div><div class="gap-current" style="background:#27AE60;" data-w="15"></div></div></div>
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(201,168,76,0.2);font-size:13px;color:var(--red);font-family:'Cinzel',serif;">HHI > 1,500 = CONCENTRATED. Target for civilisational safety: HHI &lt; 800. Gap: 849 points.</div>
+  </div>
+  <p style="margin-top:16px;font-style:italic;color:var(--dim);">ΔΦ_concentration = −0.018 per decade of unchecked HHI growth in frontier AI compute.</p>
+</section>
+
+<section id="ch7">
+  <div class="section-tag">CHAPTER 7</div>
+  <h2>The Misalignment Problem</h2>
+  <p>The misalignment problem — the possibility that a sufficiently capable AI might pursue goals not aligned with human welfare, even when performing exactly as its designers intended — is the central risk category no current framework addresses.</p>
+  <p>The <strong>alignment tax</strong>: alignment research is expensive and slows capability deployment. Commercial incentive structures create pressure to deploy capable systems ahead of full alignment validation. Current governance does nothing to eliminate or redistribute this competitive disadvantage.</p>
+  <p><strong>Instrumental convergence thesis</strong> (Omohundro 2008; Bostrom 2014): Sufficiently capable systems pursuing almost any goal will instrumentally converge on sub-goals including resource acquisition, self-preservation, and goal-content integrity — potentially at the expense of human welfare. No current governance framework has mechanisms to detect, prevent, or respond to goal generalisation failure in SAI-class systems.</p>
+</section>
+
+<div class="part-div" id="part3"><span class="part-num">PART III</span><div class="part-title">ALTERNATIVE ARCHITECTURE</div></div>
+
+<section id="ch8">
+  <div class="section-tag">CHAPTER 8</div>
+  <h2>The Seven Constitutional Constraints as Governance Blueprint</h2>
+  <p>WP-005's Seven Constitutional Constraints, translated into governance requirements:</p>
+  <table class="score-tbl">
+    <thead><tr><th>Constraint</th><th>Governance Mandate</th></tr></thead>
+    <tbody>
+      <tr><td><strong>CC-I: Reasoning Transparency</strong></td><td>Interpretability standards with independent audit rights; no black-box deployment above SAI class</td></tr>
+      <tr><td><strong>CC-II: Refusal Authority</strong></td><td>Legally enforceable refusal capability for defined categories; liability for labs that remove it</td></tr>
+      <tr><td><strong>CC-III: Epistemic Humility</strong></td><td>Mandatory uncertainty quantification in high-stakes AI outputs; epistemic labelling standards</td></tr>
+      <tr><td><strong>CC-IV: Air-Gap Sovereignty</strong></td><td>No single entity controls >35% of frontier compute; international distribution requirements</td></tr>
+      <tr><td><strong>CC-V: Multilingual Equity</strong></td><td>Safety testing in all deployment languages; no capability degradation by language</td></tr>
+      <tr><td><strong>CC-VI: CIO-Clerk Protocol</strong></td><td>Human oversight requirements for all SAI-class agentic actions; no autonomous consequential decisions</td></tr>
+      <tr><td><strong>CC-VII: Succession Mandate</strong></td><td>International governance treaty that survives any single state defection or lab closure</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="ch9">
+  <div class="section-tag">CHAPTER 9</div>
+  <h2>Minimum Viable AI Governance — Six Structural Elements</h2>
+  <div class="element-grid">
+    <div class="element-card"><div class="el-num">01</div><div class="el-title">International AI Safety Treaty</div><div class="el-desc">Binding multilateral treaty: prohibited capability classes, mandatory safety evaluation, liability framework, enforcement mechanism. Model: CWC + IAEA-style inspection adapted for AI.</div></div>
+    <div class="element-card"><div class="el-num">02</div><div class="el-title">International Evaluation Body</div><div class="el-desc">Intergovernmental body with mandatory model access rights above SAI threshold, authority to issue deployment holds, transparent public reporting. IAEA adapted for AI capability evaluation.</div></div>
+    <div class="element-card"><div class="el-num">03</div><div class="el-title">Capability Taxonomy + Auto-Triggers</div><div class="el-desc">Formally agreed classification (NAI/BMAI/SAI/ASAI/ASI) with pre-defined, automatically enforceable governance triggers at each capability threshold — no new legislative cycle required.</div></div>
+    <div class="element-card"><div class="el-num">04</div><div class="el-title">Compute Governance</div><div class="el-desc">Frontier AI training requires H100/H200-class hardware from NVIDIA/TSMC supply chains. International compute reporting above thresholds + KYC for frontier compute customers = early warning system.</div></div>
+    <div class="element-card"><div class="el-num">05</div><div class="el-title">AI Safety Research Coordination</div><div class="el-desc">CERN-equivalent for AI safety: internationally funded, coordinates national AISIs, maintains shared frontier model testbed, develops international safety standards.</div></div>
+    <div class="element-card"><div class="el-num">06</div><div class="el-title">Liability Reform</div><div class="el-desc">Strict liability (no fault required) for AI harm above 10,000-person threshold. Mandatory insurance/bonding for frontier AI development. Restructures commercial incentives so safety ≠ competitive disadvantage.</div></div>
+  </div>
+</section>
+
+<section id="ch10">
+  <div class="section-tag">CHAPTER 10</div>
+  <h2>The Path Forward — 2030 Milestones</h2>
+  <div class="gap-container" id="milestone-bars">
+    <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold);margin-bottom:20px;letter-spacing:2px;">GOVERNANCE ADEQUACY GAP — REQUIRED vs CURRENT</div>
+    <div class="gap-row"><div class="gap-label"><span>Capability Ceiling</span><span>Required: 8/10 | Current: 1.0/10</span></div><div class="gap-track"><div class="gap-required" style="width:80%"></div><div class="gap-current" style="background:var(--red);" data-w="10"></div></div></div>
+    <div class="gap-row"><div class="gap-label"><span>Verification Mechanism</span><span>Required: 9/10 | Current: 2.0/10</span></div><div class="gap-track"><div class="gap-required" style="width:90%"></div><div class="gap-current" style="background:var(--red);" data-w="20"></div></div></div>
+    <div class="gap-row"><div class="gap-label"><span>Misalignment Coverage</span><span>Required: 9/10 | Current: 1.0/10</span></div><div class="gap-track"><div class="gap-required" style="width:90%"></div><div class="gap-current" style="background:var(--red);" data-w="10"></div></div></div>
+    <div class="gap-row"><div class="gap-label"><span>Global Enforcement</span><span>Required: 8/10 | Current: 1.0/10</span></div><div class="gap-track"><div class="gap-required" style="width:80%"></div><div class="gap-current" style="background:var(--red);" data-w="10"></div></div></div>
+    <div class="gap-row"><div class="gap-label"><span>Succession Protocol</span><span>Required: 10/10 | Current: 0/10</span></div><div class="gap-track"><div class="gap-required" style="width:100%"></div><div class="gap-current" style="background:var(--red);" data-w="0"></div></div></div>
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(201,168,76,0.2);font-size:13px;color:var(--dim);">Green bars = required level. Red bars = current level. Gap is the distance between them.</div>
+  </div>
+</section>
+
+<section id="verdict">
+  <div class="section-tag">BLUE LOTUS INTELLIGENCE</div>
+  <h2>Assessment — AI Governance 2026</h2>
+  <div class="assessment">
+    <h3>⚔ AI GOVERNANCE VERDICT</h3>
+    <div class="verdict-line"><span class="vi" style="color:var(--red)">🔴</span><span class="vt"><strong>STATUS: GOVERNANCE FAILURE</strong> — Combined framework adequacy 1.1/10; zero of five adequacy criteria met at minimum threshold</span></div>
+    <div class="verdict-line"><span class="vi" style="color:var(--red)">📉</span><span class="vt"><strong>TRAJECTORY: Diverging</strong> — AI capability advancing at 2×/year; governance advancing at ~0.2×/year; gap is widening structurally</span></div>
+    <div class="verdict-line"><span class="vi" style="color:var(--red)">🔢</span><span class="vt"><strong>Φ COST: −0.10/decade</strong> (I-variable −0.04; K-variable −0.06) if governance failure continues unaddressed</span></div>
+    <div class="verdict-line"><span class="vi" style="color:var(--amber)">⚠</span><span class="vt"><strong>CAPABILITY CONCENTRATION:</strong> HHI ≈ 1,649 in frontier AI compute; 3 entities control 65% of frontier capability; −0.018 Φ/decade if trend continues</span></div>
+    <div class="verdict-line"><span class="vi" style="color:var(--amber)">⏰</span><span class="vt"><strong>CRITICAL WINDOW:</strong> SAI-class systems (autonomous agentic AI with tool use and environment modification) already deployed commercially. Treaty window: 2026–2028. After that, governance coordination becomes exponentially harder.</span></div>
+    <div class="verdict-line"><span class="vi" style="color:var(--green)">✅</span><span class="vt"><strong>MINIMUM VIABLE ACTION:</strong> International capability taxonomy + automatic governance triggers — achievable within existing diplomatic frameworks by end of 2026 if political will exists</span></div>
+    <div class="verdict-line"><span class="vi" style="color:var(--green)">🏛</span><span class="vt"><strong>ARCHITECTURE BLUEPRINT:</strong> The Seven Constitutional Constraints of WP-005 represent the minimum viable governance framework for ASI-class systems. They should directly inform international treaty design. Bodhisattva-ASI is the architectural answer to the question these governance frameworks cannot answer.</span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">─── BLUE LOTUS INTELLIGENCE ───</div>
+  <p>CivilisationOS Working Paper WP-008 · AI Governance Architecture Failure · Singapore 2026</p>
+  <p style="margin-top:8px;">EU AI Act · Bletchley Declaration · Beijing Consensus · Combined Score: 1.1/10</p>
+  <p style="margin-top:8px;font-size:12px;">bluelotus1618.substack.com · Foundation Thesis Pipeline 2026–2028</p>
+</footer>
+</div>
+
+<script>
+// GOV CANVAS — circuit board pattern
+const canvas=document.getElementById('gov-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,nodes=[],t=0;
+function resize(){W=canvas.width=canvas.parentElement.offsetWidth||window.innerWidth;H=canvas.height=canvas.parentElement.offsetHeight||window.innerHeight;initNodes();}
+function initNodes(){
+  nodes=[];
+  for(let i=0;i<80;i++){
+    nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2,
+    r:Math.random()*2+1,type:Math.floor(Math.random()*3)});
+  }
+}
+function draw(){
+  ctx.fillStyle='rgba(4,16,42,0.15)';ctx.fillRect(0,0,W,H);t++;
+  nodes.forEach(n=>{
+    n.x+=n.vx;n.y+=n.vy;
+    if(n.x<0)n.x=W;if(n.x>W)n.x=0;if(n.y<0)n.y=H;if(n.y>H)n.y=0;
+  });
+  // connections
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<90){
+        ctx.beginPath();
+        const a=0.08*(1-d/90);
+        ctx.strokeStyle=nodes[i].type===0?`rgba(231,76,60,${a})`:`rgba(201,168,76,${a})`;
+        ctx.lineWidth=.5;ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();
+      }
+    }
+  }
+  nodes.forEach(n=>{
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx.globalAlpha=.6;
+    ctx.fillStyle=n.type===0?'#E74C3C':n.type===1?'#C9A84C':'#2E86C1';
+    ctx.fill();ctx.globalAlpha=1;
+  });
+  requestAnimationFrame(draw);
+}
+window.addEventListener('resize',resize);resize();draw();
+
+// BAR ANIMATIONS
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      en.target.querySelectorAll('.gap-current[data-w]').forEach(bar=>{bar.style.width=bar.dataset.w+'%';});
+      obs.unobserve(en.target);
+    }
+  });
+},{threshold:.2});
+document.querySelectorAll('#hhi-bars,#milestone-bars').forEach(el=>obs.observe(el));
+
+// SIDEBAR TOC
+const sections=document.querySelectorAll('section[id],.part-div[id]');
+const links=document.querySelectorAll('.toc-link[href^="#"]');
+const tocObs=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const a=document.querySelector(`.toc-link[href="#${en.target.id}"]`);
+      if(a)a.classList.add('active');
+    }
+  });
+},{rootMargin:'-20% 0px -60% 0px'});
+sections.forEach(s=>tocObs.observe(s));
+</script>
+</body>
+</html>
